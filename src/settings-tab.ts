@@ -821,14 +821,14 @@ export class LookAwaySettingTab extends PluginSettingTab {
 		for (const day of days) {
 			const column = chart.createDiv({ cls: "lookaway-bar-column" });
 			const bar = column.createDiv({ cls: "lookaway-bar" });
-			bar.style.height = `${Math.max(day.fired > 0 ? 8 : 0, (day.fired / peak) * 100)}%`;
+			bar.setCssStyles({ height: `${Math.max(day.fired > 0 ? 8 : 0, (day.fired / peak) * 100)}%` });
 			if (day.completed > 0) {
 				const part = bar.createDiv({ cls: "lookaway-bar-part lookaway-bar-completed" });
-				part.style.height = `${(day.completed / Math.max(1, day.fired)) * 100}%`;
+				part.setCssStyles({ height: `${(day.completed / Math.max(1, day.fired)) * 100}%` });
 			}
 			if (day.skipped > 0) {
 				const part = bar.createDiv({ cls: "lookaway-bar-part lookaway-bar-skipped" });
-				part.style.height = `${(day.skipped / Math.max(1, day.fired)) * 100}%`;
+				part.setCssStyles({ height: `${(day.skipped / Math.max(1, day.fired)) * 100}%` });
 			}
 			column.createDiv({ cls: "lookaway-bar-label", text: day.key.slice(5) });
 			column.setAttr("aria-label", `${day.key}：提醒 ${day.fired}，完成 ${day.completed}，跳过 ${day.skipped}`);

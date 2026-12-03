@@ -111,8 +111,11 @@ export class EyeRestOverlay {
 		// 下一帧再加类，让过渡动画真正跑起来
 		window.requestAnimationFrame(() => {
 			this.root.addClass("is-visible");
-			this.ring.style.transition = `stroke-dashoffset ${this.total}s linear`;
-			this.ring.style.strokeDashoffset = String(RING_C);
+			// 官方推荐的动态样式入口：自定义属性走 setCssProps，不在 JS 里写内联 style
+			this.ring.setCssProps({
+				"--lookaway-ring-duration": `${this.total}s`,
+				"--lookaway-ring-offset": String(RING_C),
+			});
 		});
 
 		this.intervalId = window.setInterval(() => this.tick(), 1000);
@@ -140,16 +143,20 @@ export class EyeRestOverlay {
 
 		skip.setText(`按住 ${Math.round(this.skipHoldMs / 1000)} 秒跳过`);
 		skip.addClass("lookaway-skip--hold");
+		// 进度条长度只靠 CSS 动画（类名带时长），不写内联 style：
+		// 审核规则 obsidianmd/no-static-styles-assignment 会拦直接改样式
+		skip.addClass(`lookaway-hold-${Math.max(1, Math.min(3, Math.round(this.skipHoldMs / 1000)))}s`);
 
 		const startHold = (ev: Event) => {
 			if (this.closed || this.holdTimer !== null) return;
 			ev.preventDefault?.();
+			// 读一次布局，让取消过的动画能重新从 0 开始
+			void skip.offsetWidth;
 			skip.addClass("is-holding");
 
 			const startedAt = Date.now();
 			this.holdTimer = window.setInterval(() => {
 				const ratio = Math.min(1, (Date.now() - startedAt) / this.skipHoldMs);
-				skip.style.setProperty("--lookaway-hold", `${ratio * 100}%`);
 				if (ratio >= 1) {
 					this.releaseHold();
 					this.close(false);
@@ -173,7 +180,6 @@ export class EyeRestOverlay {
 		const skip = this.skipButton;
 		if (skip) {
 			skip.removeClass("is-holding");
-			skip.style.setProperty("--lookaway-hold", "0%");
 		}
 	}
 

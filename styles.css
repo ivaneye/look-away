@@ -65,6 +65,9 @@
 	stroke: #4ade80;
 	stroke-width: 6;
 	stroke-linecap: round;
+	/* 倒计时进度：时长和终点由 JS 通过 setCssProps 注入 */
+	stroke-dashoffset: var(--lookaway-ring-offset, 0);
+	transition: stroke-dashoffset var(--lookaway-ring-duration, 20s) linear;
 }
 
 .lookaway-count {
@@ -141,15 +144,43 @@
 	overflow: hidden;
 }
 
-/* 按住时从左往右填满，给出「还要按多久」的反馈 */
+/* 按住时从左往右填满，给出「还要按多久」的反馈。
+   时长靠类名（lookaway-hold-1s/2s/3s），不在 JS 里写内联样式。 */
 .lookaway-skip--hold::before {
 	content: "";
 	position: absolute;
 	inset: 0;
-	width: var(--lookaway-hold, 0%);
+	width: 0;
 	background: rgba(74, 222, 128, 0.28);
-	transition: width 50ms linear;
+	opacity: 0;
 	pointer-events: none;
+}
+
+.lookaway-skip--hold.is-holding::before {
+	opacity: 1;
+	animation: lookaway-hold-fill var(--lookaway-hold-duration, 3s) linear forwards;
+}
+
+.lookaway-skip--hold.lookaway-hold-1s {
+	--lookaway-hold-duration: 1s;
+}
+
+.lookaway-skip--hold.lookaway-hold-2s {
+	--lookaway-hold-duration: 2s;
+}
+
+.lookaway-skip--hold.lookaway-hold-3s {
+	--lookaway-hold-duration: 3s;
+}
+
+@keyframes lookaway-hold-fill {
+	from {
+		width: 0;
+	}
+
+	to {
+		width: 100%;
+	}
 }
 
 .lookaway-skip--hold.is-holding {

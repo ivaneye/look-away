@@ -34,7 +34,7 @@ function runShell(file: string, args: string[]): string | null {
 		const cp = req("child_process");
 		if (!cp?.execFileSync) return null;
 		return cp.execFileSync(file, args, { encoding: "utf8", timeout: SHELL_TIMEOUT_MS }) as string;
-	} catch (err) {
+	} catch {
 		return null;
 	}
 }
@@ -103,7 +103,7 @@ export class ScreenStateMonitor {
 		for (const [event, handler] of this.boundEvents) {
 			try {
 				this.powerMonitor?.removeListener?.(event, handler);
-			} catch (err) {
+			} catch {
 				/* ignore */
 			}
 		}
@@ -140,7 +140,7 @@ export class ScreenStateMonitor {
 		try {
 			const value = this.powerMonitor?.getSystemIdleTime?.();
 			return typeof value === "number" && Number.isFinite(value) ? value : null;
-		} catch (err) {
+		} catch {
 			return null;
 		}
 	}
@@ -158,7 +158,7 @@ export class ScreenStateMonitor {
 			try {
 				pm.on(event, handler);
 				this.boundEvents.push([event, handler]);
-			} catch (err) {
+			} catch {
 				/* 某些平台没有该事件，忽略 */
 			}
 		}

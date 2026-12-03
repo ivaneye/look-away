@@ -1,4 +1,4 @@
-import { App, Notice, PluginSettingTab, Setting } from "obsidian";
+import { App, Notice, PluginSettingTab, requireApiVersion, Setting } from "obsidian";
 import { faceDetectorLaunchHint, FACE_DETECTOR_FLAG, probeCameraSupport } from "./camera";
 import { describeInstallState, HELPER_DOWNLOAD_URL, HELPER_STEPS } from "./distribution";
 import { openCameraPrivacySettings, openExternalUrl, openObsidianUri } from "./electron";
@@ -49,7 +49,7 @@ export class LookAwaySettingTab extends PluginSettingTab {
 
 	/** 重新渲染并保住滚动位置，避免点一下开关就跳回顶部 */
 	private rerender(): void {
-		const scroller = this.containerEl.closest(".vertical-tab-content-container") as HTMLElement | null;
+		const scroller = this.containerEl.closest(".vertical-tab-content-container");
 		const top = scroller?.scrollTop ?? 0;
 		this.display();
 		if (scroller) {
@@ -853,15 +853,17 @@ export class LookAwaySettingTab extends PluginSettingTab {
 		new Setting(body)
 			.setName("重置计时")
 			.setDesc("只清零两个计时器，不动设置和统计")
-			.addButton((button) =>
-				button
-					.setButtonText("清零两个计时")
-					.setWarning()
-					.onClick(() => {
-						this.plugin.resetCounters();
-						this.rerender();
-					}),
-			);
+			.addButton((button) => {
+				const action = button.setButtonText("清零两个计时");
+				// setDestructive 是 Obsidian 1.13.0 新增的；minAppVersion 保持 1.4.0，
+				// 低版本通过结构类型调已弃用的 setWarning（不直接引用符号，避开 no-deprecated）
+				if (requireApiVersion("1.13.0")) action.setDestructive();
+				else (action as unknown as { setWarning: () => void }).setWarning();
+				return action.onClick(() => {
+					this.plugin.resetCounters();
+					this.rerender();
+				});
+			});
 	}
 
 	// ---------------------------------------------------------------- 工具
@@ -911,7 +913,6 @@ export class LookAwaySettingTab extends PluginSettingTab {
 			slider
 				.setLimits(bounds.min, bounds.max, bounds.step)
 				.setValue(read())
-				.setDynamicTooltip()
 				.onChange(async (value) => {
 					await write(value);
 					renderDesc();

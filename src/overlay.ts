@@ -64,56 +64,50 @@ export class EyeRestOverlay {
 		this.onTick = opts.onTick;
 		this.skipHoldMs = Math.max(0, Math.round((opts.skipHoldSeconds ?? 0) * 1000));
 
-		this.root = document.createElement("div");
-		this.root.className = "lookaway-overlay";
+		this.root = createDiv({ cls: "lookaway-overlay" });
 		this.root.setAttribute("role", "dialog");
 		this.root.setAttribute("aria-live", "assertive");
 
-		const card = document.createElement("div");
-		card.className = "lookaway-card";
+		const card = createDiv({ cls: "lookaway-card" });
 
-		const ringWrap = document.createElement("div");
-		ringWrap.className = "lookaway-ring";
-		ringWrap.innerHTML = `
-			<svg viewBox="0 0 120 120" aria-hidden="true">
-				<circle class="lookaway-ring-bg" cx="60" cy="60" r="${RING_R}"></circle>
-				<circle class="lookaway-ring-fg" cx="60" cy="60" r="${RING_R}"
-					stroke-dasharray="${RING_C}" stroke-dashoffset="0"></circle>
-			</svg>`;
+		const ringWrap = createDiv({ cls: "lookaway-ring" });
+		// 用 createSvg 拼环形进度：内联 SVG 字符串要过 innerHTML，审核会直接拒
+		const svg = createSvg("svg", { attr: { viewBox: "0 0 120 120", "aria-hidden": "true" } });
+		svg.createSvg("circle", { cls: "lookaway-ring-bg", attr: { cx: "60", cy: "60", r: String(RING_R) } });
+		this.ring = svg.createSvg("circle", {
+			cls: "lookaway-ring-fg",
+			attr: { cx: "60", cy: "60", r: String(RING_R), "stroke-dasharray": String(RING_C), "stroke-dashoffset": "0" },
+		});
+		ringWrap.appendChild(svg);
 
-		this.countEl = document.createElement("div");
-		this.countEl.className = "lookaway-count";
+		this.countEl = createDiv({ cls: "lookaway-count" });
 		this.countEl.setText(String(this.total));
 		ringWrap.appendChild(this.countEl);
 
-		const title = document.createElement("div");
-		title.className = "lookaway-title";
+		const title = createDiv({ cls: "lookaway-title" });
 		title.setText(TITLES[opts.reason]);
 
-		const detail = document.createElement("div");
-		detail.className = "lookaway-detail";
+		const detail = createDiv({ cls: "lookaway-detail" });
 		detail.setText(opts.detail);
 
-		const tip = document.createElement("div");
-		tip.className = "lookaway-tip";
+		const tip = createDiv({ cls: "lookaway-tip" });
 		tip.setText(TIPS[Math.floor(Math.random() * TIPS.length)]);
 
-		const skip = document.createElement("button");
-		skip.className = "lookaway-skip";
+		const skip = createEl("button", { cls: "lookaway-skip" });
 		this.skipButton = skip;
 		this.setupSkip(skip);
 
 		card.append(ringWrap, title, detail, tip, skip);
 		this.root.appendChild(card);
-
-		this.ring = ringWrap.querySelector(".lookaway-ring-fg") as SVGCircleElement;
 	}
 
 	open(): void {
 		if (current) current.close(false);
+		// 全屏遮罩全局只能有一个：这里必须把 this 登记到模块级变量
+		// eslint-disable-next-line @typescript-eslint/no-this-alias -- 全屏遮罩全局只能有一个，必须把 this 登记到模块级变量
 		current = this;
 
-		document.body.appendChild(this.root);
+		activeDocument.body.appendChild(this.root);
 		// 下一帧再加类，让过渡动画真正跑起来
 		window.requestAnimationFrame(() => {
 			this.root.addClass("is-visible");
@@ -133,7 +127,7 @@ export class EyeRestOverlay {
 			}
 			this.close(false);
 		};
-		document.addEventListener("keydown", this.keyHandler, true);
+		activeDocument.addEventListener("keydown", this.keyHandler, true);
 	}
 
 	/** 跳过按钮：holdMs 为 0 时点一下就跳，否则要按住到进度满 */
@@ -201,7 +195,7 @@ export class EyeRestOverlay {
 		}
 		this.releaseHold();
 		if (this.keyHandler) {
-			document.removeEventListener("keydown", this.keyHandler, true);
+			activeDocument.removeEventListener("keydown", this.keyHandler, true);
 			this.keyHandler = null;
 		}
 

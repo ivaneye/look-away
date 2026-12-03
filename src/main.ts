@@ -139,8 +139,8 @@ export default class LookAwayPlugin extends Plugin {
 			this.lastInputAt = Date.now();
 			primeAudio();
 		};
-		this.registerDomEvent(document, "pointerdown", onInput, true);
-		this.registerDomEvent(document, "keydown", onInput, true);
+		this.registerDomEvent(activeDocument, "pointerdown", onInput, true);
+		this.registerDomEvent(activeDocument, "keydown", onInput, true);
 
 		this.statusBarEl = this.addStatusBarItem();
 		this.statusBarEl.addClass("lookaway-status");
@@ -193,7 +193,7 @@ export default class LookAwayPlugin extends Plugin {
 		this.updateStatusBar();
 
 		if (!Platform.isDesktopApp) {
-			console.info("[look-away] 移动端：仅统计 Obsidian 前台时长，屏幕计时不可用");
+			console.debug("[look-away] 移动端：仅统计 Obsidian 前台时长，屏幕计时不可用");
 		}
 	}
 
@@ -250,7 +250,7 @@ export default class LookAwayPlugin extends Plugin {
 			return;
 		}
 
-		const obsidianActive = document.hasFocus() && document.visibilityState === "visible";
+		const obsidianActive = activeDocument.hasFocus() && activeDocument.visibilityState === "visible";
 		// 桌面才有「屏幕」这个概念；移动端窗口不在前台时不该继续累计
 		const screenActive = Platform.isDesktopApp
 			? idleSec === null || idleSec < this.settings.idlePauseSeconds
@@ -366,7 +366,7 @@ export default class LookAwayPlugin extends Plugin {
 		const adapter = this.app.vault.adapter as any;
 		const base = typeof adapter?.getBasePath === "function" ? adapter.getBasePath() : null;
 		if (!base) return null;
-		const dir = (this.manifest.dir ?? ".obsidian/plugins/look-away").replace(/^\/+|\/+$/g, "");
+		const dir = (this.manifest.dir ?? `${this.app.vault.configDir}/plugins/look-away`).replace(/^\/+|\/+$/g, "");
 		return `${base.replace(/\/+$/, "")}/${dir}`;
 	}
 
@@ -396,7 +396,7 @@ export default class LookAwayPlugin extends Plugin {
 		const adapter = this.app.vault.adapter as any;
 		const base = typeof adapter?.getBasePath === "function" ? adapter.getBasePath() : null;
 		if (!base) return null;
-		return resolveBundlePath(base, this.manifest.dir);
+		return resolveBundlePath(base, this.manifest.dir, this.app.vault.configDir);
 	}
 
 	/** 原生 helper 的绝对路径（拿不到返回 null） */
@@ -404,7 +404,7 @@ export default class LookAwayPlugin extends Plugin {
 		const adapter = this.app.vault.adapter as any;
 		const base = typeof adapter?.getBasePath === "function" ? adapter.getBasePath() : null;
 		if (!base) return null;
-		return resolveHelperPath(base, this.manifest.dir);
+		return resolveHelperPath(base, this.manifest.dir, this.app.vault.configDir);
 	}
 
 	/** 探测（并缓存）原生 helper 状态 */
@@ -1299,7 +1299,7 @@ export default class LookAwayPlugin extends Plugin {
 	async saveSettings(): Promise<void> {
 		this.settings = mergeSettings(this.settings);
 		this.dirty = true;
-		await this.flushSave();
+		this.flushSave();
 		this.updateStatusBar();
 	}
 

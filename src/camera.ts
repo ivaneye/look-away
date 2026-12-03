@@ -81,9 +81,9 @@ export function faceDetectorLaunchHint(): string {
 
 function errText(err: unknown): string {
 	if (!err) return "未知";
-	const name = (err as any)?.name;
-	const message = (err as any)?.message ?? String(err);
-	return name ? `${name}: ${message}` : String(message);
+	const name = typeof (err as { name?: unknown }).name === "string" ? (err as { name: string }).name : "";
+	const message = err instanceof Error ? err.message : typeof err === "string" ? err : "未知错误";
+	return name ? `${name}: ${message}` : message;
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
@@ -96,7 +96,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promi
 			},
 			(err) => {
 				window.clearTimeout(timer);
-				reject(err);
+				reject(err instanceof Error ? err : new Error(String(err)));
 			},
 		);
 	});
@@ -130,18 +130,25 @@ async function waitForUnmuted(track: MediaStreamTrack, timeoutMs = 5000): Promis
 	return !track.muted;
 }
 
-function pickGlobal(name: string): any {
-	const g = globalThis as any;
-	const value = g?.window?.[name] ?? g?.[name];
-	return typeof value === "function" ? value : null;
+/** 非标准 API 的构造器（ImageCapture / MediaStreamTrackProcessor / FaceDetector），都从 window 上惰性取 */
+type GlobalConstructor = new (...args: any[]) => any;
+
+/** window 在测试/极端环境下可能不存在：统一从这里取，拿不到就降级 */
+function safeWindow(): (Window & typeof globalThis) | undefined {
+	return typeof window === "undefined" ? undefined : window;
+}
+
+function pickGlobal(name: string): GlobalConstructor | null {
+	const value = (safeWindow() as unknown as Record<string, unknown> | undefined)?.[name];
+	return typeof value === "function" ? (value as GlobalConstructor) : null;
 }
 
 export function probeCameraSupport(): CameraSupport {
-	const media = (globalThis as any)?.navigator?.mediaDevices;
-	const win = (globalThis as any)?.window;
+	const win = safeWindow();
+	const media = navigator?.mediaDevices;
 	return {
 		getUserMedia: typeof media?.getUserMedia === "function",
-		faceDetector: typeof win?.FaceDetector === "function",
+		faceDetector: typeof (win as unknown as { FaceDetector?: unknown })?.FaceDetector === "function",
 		imageCapture: typeof pickGlobal("ImageCapture") === "function",
 		secureContext: win?.isSecureContext !== false,
 	};
@@ -162,7 +169,9 @@ export async function listCameras(): Promise<Array<{ id: string; label: string }
 /** 系统层面的摄像头授权状态（granted / denied / prompt / unknown） */
 export async function queryCameraPermission(): Promise<string> {
 	try {
-		const permissions = (globalThis as any)?.navigator?.permissions;
+		const permissions = window.navigator?.permissions as
+			| { query?: (descriptor: { name: string }) => Promise<{ state?: string }> }
+			| undefined;
 		if (typeof permissions?.query !== "function") return "unknown";
 		const status = await permissions.query({ name: "camera" });
 		return String(status?.state ?? "unknown");
@@ -275,7 +284,7 @@ async function pickFrameSource(
 
 function trackSettings(track: MediaStreamTrack): MediaTrackSettings & { deviceId?: string } {
 	try {
-		return (track.getSettings?.() ?? {}) as MediaTrackSettings & { deviceId?: string };
+		return track.getSettings?.() ?? {};
 	} catch {
 		return {};
 	}
@@ -378,7 +387,7 @@ export class CameraMonitor {
 				};
 			}
 
-			video = document.createElement("video");
+			video = createEl("video");
 			video.muted = true;
 			video.playsInline = true;
 			video.autoplay = true;
@@ -387,7 +396,7 @@ export class CameraMonitor {
 			// 必须先入 DOM 再播：Chromium 对游离的 media 元素会推迟出帧
 			video.className = options.previewEl ? PREVIEW_CLASS : TECH_CLASS;
 			if (options.previewEl) options.previewEl.empty?.();
-			(options.previewEl ?? document.body).appendChild(video);
+			(options.previewEl ?? activeDocument.body).appendChild(video);
 			video.srcObject = stream;
 
 			// play() 不阻塞太久：有些设备/管线永远不 resolve，靠后面的抓帧兜底
@@ -395,7 +404,7 @@ export class CameraMonitor {
 				.then(() => null)
 				.catch((err) => errText(err));
 
-			const canvas = document.createElement("canvas");
+			const canvas = createEl("canvas");
 			canvas.width = video.videoWidth || 640;
 			canvas.height = video.videoHeight || 480;
 			const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -495,7 +504,7 @@ export class CameraMonitor {
 				reason: reasonParts.length > 0 ? reasonParts.join("；") : undefined,
 			};
 		} catch (err) {
-			const name = (err as any)?.name ?? "";
+			const name = typeof (err as { name?: unknown }).name === "string" ? (err as { name: string }).name : "";
 			const hint =
 				name === "NotAllowedError"
 					? "（权限被拒。若「系统设置 → 隐私与安全性 → 摄像头」里根本没有 Obsidian，说明是 Obsidian 自己拒绝了摄像头的权限请求，插件绕不过去）"

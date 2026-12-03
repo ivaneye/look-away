@@ -70,7 +70,7 @@ export function parseAssertions(json: unknown): FocusState {
 	for (const key of Object.keys(root)) {
 		if (!/assertionrecords$/i.test(key) || /invalidation/i.test(key)) continue;
 
-		const records = (root as any)[key];
+		const records = root[key];
 		if (!Array.isArray(records)) continue;
 
 		const live = records.filter((record: any) => record && !record.invalidationSource && !record.invalidationDate);

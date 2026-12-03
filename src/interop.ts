@@ -18,12 +18,12 @@ export interface PresentationState {
 const PRESENTATION_FONT_PX = 20;
 
 /** OnePage：body.demo-mode */
-export function isOnepageDemoMode(body: HTMLElement = document.body): boolean {
+export function isOnepageDemoMode(body: HTMLElement = activeDocument.body): boolean {
 	return !!body?.classList?.contains("demo-mode");
 }
 
 /** File Cooker：body 内联 --font-text-size >= 20px */
-export function isFileCookerPresentation(body: HTMLElement = document.body): boolean {
+export function isFileCookerPresentation(body: HTMLElement = activeDocument.body): boolean {
 	const raw = body?.style?.getPropertyValue("--font-text-size")?.trim() ?? "";
 	if (!raw) return false;
 	const px = Number.parseFloat(raw);
@@ -31,7 +31,7 @@ export function isFileCookerPresentation(body: HTMLElement = document.body): boo
 }
 
 /** 自定义选择器：命中 body 本身或它下面的任意元素 */
-export function matchesCustomSelector(selector: string, body: HTMLElement = document.body): boolean {
+export function matchesCustomSelector(selector: string, body: HTMLElement = activeDocument.body): boolean {
 	const trimmed = selector.trim();
 	if (!trimmed) return false;
 	try {
@@ -43,7 +43,7 @@ export function matchesCustomSelector(selector: string, body: HTMLElement = docu
 	}
 }
 
-export function detectPresentation(customSelector: string, body: HTMLElement = document.body): PresentationState {
+export function detectPresentation(customSelector: string, body: HTMLElement = activeDocument.body): PresentationState {
 	if (isOnepageDemoMode(body)) return { active: true, source: "OnePage 演示模式" };
 	if (isFileCookerPresentation(body)) return { active: true, source: "File Cooker 演示模式" };
 	if (matchesCustomSelector(customSelector, body)) {

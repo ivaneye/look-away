@@ -46,20 +46,21 @@ interface RunResult {
 	stderr: string;
 }
 
-function pluginBase(vaultBasePath: string, manifestDir: string | undefined): string {
-	const dir = (manifestDir ?? ".obsidian/plugins/look-away").replace(/^\/+|\/+$/g, "");
+function pluginBase(vaultBasePath: string, manifestDir: string | undefined, configDir: string): string {
+	// 配置目录可能被用户改成其它名字（`.obsidian` 只是默认），所以由调用方传入 vault.configDir
+	const dir = (manifestDir || `${configDir}/plugins/look-away`).replace(/^\/+|\/+$/g, "");
 	const base = vaultBasePath.replace(/\/+$/, "");
 	return `${base}/${dir}`;
 }
 
 /** 插件目录 → helper 可执行文件路径（manifest.dir 是相对 vault 的路径） */
-export function resolveHelperPath(vaultBasePath: string, manifestDir: string | undefined): string {
-	return `${pluginBase(vaultBasePath, manifestDir)}/bin/lookaway-camera`;
+export function resolveHelperPath(vaultBasePath: string, manifestDir: string | undefined, configDir: string): string {
+	return `${pluginBase(vaultBasePath, manifestDir, configDir)}/bin/lookaway-camera`;
 }
 
 /** 插件目录 → .app bundle 路径（优先用它：TCC 才能正确归属） */
-export function resolveBundlePath(vaultBasePath: string, manifestDir: string | undefined): string {
-	return `${pluginBase(vaultBasePath, manifestDir)}/bin/LookAwayCamera.app`;
+export function resolveBundlePath(vaultBasePath: string, manifestDir: string | undefined, configDir: string): string {
+	return `${pluginBase(vaultBasePath, manifestDir, configDir)}/bin/LookAwayCamera.app`;
 }
 
 export function helperExists(path: string): boolean {
@@ -125,7 +126,7 @@ function runHelper(path: string, args: string[], timeoutMs: number): Promise<Run
 }
 
 /** helper 会往 stdout 打一行 JSON；Vision 的日志走 stderr，不干扰解析 */
-export function parseHelperOutput(stdout: string): any | null {
+export function parseHelperOutput(stdout: string): Record<string, unknown> | null {
 	const lines = stdout
 		.split("\n")
 		.map((line) => line.trim())
@@ -154,7 +155,7 @@ export async function probeHelper(
 	if (!parsed) return { ok: false, error: result.stderr.trim().slice(0, 200) || "helper 没有输出" };
 	return {
 		ok: true,
-		version: String(parsed.version ?? "?"),
+		version: typeof parsed.version === "string" ? parsed.version : "?",
 		power: typeof parsed.power === "string" ? parsed.power : undefined,
 	};
 }
@@ -176,7 +177,6 @@ async function sampleViaBundle(
 	const os = requireNode("os");
 	const fs = requireNode("fs");
 	const cp = requireNode("child_process");
-	const path = requireNode("path");
 	if (typeof cp?.execFile !== "function" || typeof fs?.readFileSync !== "function") {
 		return emptyNativeResult("当前环境没有 child_process / fs");
 	}

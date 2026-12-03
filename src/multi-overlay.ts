@@ -138,7 +138,7 @@ export class DisplayMirrors {
 			return { ok: false, count: 0, reason: `读取显示器失败：${String(err)}` };
 		}
 
-		const coverAll = !document.hasFocus();
+		const coverAll = !activeDocument.hasFocus();
 		const targets = pickDisplays(displays, obBounds, coverAll);
 		if (targets.length === 0) return { ok: false, count: 0, reason: "没有可用显示器" };
 

@@ -36,8 +36,9 @@ if manifest["version"] not in versions:
 print("   ✓ manifest / versions.json 校验通过")
 PY
 
-echo "== 1/4 类型检查 + 测试 + 打包 main.js"
+echo "== 1/4 类型检查 + 官方审核 lint + 测试 + 打包 main.js"
 npm run typecheck
+npm run lint
 npm test
 npm run build
 

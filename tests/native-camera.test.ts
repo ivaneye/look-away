@@ -6,19 +6,24 @@ const nodeRequire = createRequire(import.meta.url);
 
 describe("resolveHelperPath", () => {
 	it("拼出插件目录下的 bin/lookaway-camera", () => {
-		expect(resolveHelperPath("/vault", ".obsidian/plugins/look-away")).toBe(
+		expect(resolveHelperPath("/vault", ".obsidian/plugins/look-away", ".obsidian")).toBe(
 			"/vault/.obsidian/plugins/look-away/bin/lookaway-camera",
 		);
 	});
 
 	it("容忍末尾/开头多余的斜杠", () => {
-		expect(resolveHelperPath("/vault/", "/.obsidian/plugins/look-away/")).toBe(
+		expect(resolveHelperPath("/vault/", "/.obsidian/plugins/look-away/", ".obsidian")).toBe(
 			"/vault/.obsidian/plugins/look-away/bin/lookaway-camera",
 		);
 	});
 
-	it("没有 manifest.dir 时回落到默认插件路径", () => {
-		expect(resolveHelperPath("/vault", undefined)).toBe("/vault/.obsidian/plugins/look-away/bin/lookaway-camera");
+	it("没有 manifest.dir 时用 vault.configDir 回落（配置目录可被用户改名）", () => {
+		expect(resolveHelperPath("/vault", undefined, ".obsidian")).toBe(
+			"/vault/.obsidian/plugins/look-away/bin/lookaway-camera",
+		);
+		expect(resolveHelperPath("/vault", undefined, ".my-config")).toBe(
+			"/vault/.my-config/plugins/look-away/bin/lookaway-camera",
+		);
 	});
 });
 

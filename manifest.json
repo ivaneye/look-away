@@ -1,0 +1,10 @@
+{
+	"id": "look-away",
+	"name": "Look Away",
+	"version": "0.1.1",
+	"minAppVersion": "1.4.0",
+	"description": "按 20-20-20 法则提醒远眺：Obsidian 累计使用 20 分钟或屏幕亮屏 30 分钟时提醒看向 6 米外 20 秒，任一触发后两个计时同时清零。",
+	"author": "wangyifan",
+	"authorUrl": "https://github.com/ivaneye",
+	"isDesktopOnly": false
+}

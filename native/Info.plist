@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>md.lookaway.camera-helper</string>
+	<key>CFBundleName</key>
+	<string>lookaway-camera</string>
+	<key>CFBundleExecutable</key>
+	<string>lookaway-camera</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Look Away 用它估算你离屏幕的距离和眨眼频率，画面只在本地内存处理。</string>
+	<key>LSUIElement</key>
+	<true/>
+</dict>
+</plist>

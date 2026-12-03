@@ -1,0 +1,636 @@
+/* ---------------------------------------------------------------- 状态栏 */
+
+.lookaway-status {
+	cursor: pointer;
+	font-variant-numeric: tabular-nums;
+}
+
+.lookaway-status.lookaway-hidden {
+	display: none;
+}
+
+/* ---------------------------------------------------------------- 全屏倒计时浮层 */
+
+.lookaway-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: var(--layer-modal, 1000);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(10, 12, 16, 0.82);
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+	opacity: 0;
+	transition: opacity 200ms ease;
+}
+
+.lookaway-overlay.is-visible {
+	opacity: 1;
+}
+
+.lookaway-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 40px 48px;
+	max-width: 460px;
+	text-align: center;
+	color: #f2f4f8;
+	user-select: none;
+}
+
+.lookaway-ring {
+	position: relative;
+	width: 190px;
+	height: 190px;
+	margin-bottom: 12px;
+}
+
+.lookaway-ring svg {
+	width: 100%;
+	height: 100%;
+	transform: rotate(-90deg);
+}
+
+.lookaway-ring-bg {
+	fill: none;
+	stroke: rgba(255, 255, 255, 0.12);
+	stroke-width: 6;
+}
+
+.lookaway-ring-fg {
+	fill: none;
+	stroke: #4ade80;
+	stroke-width: 6;
+	stroke-linecap: round;
+}
+
+.lookaway-count {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 64px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -1px;
+	color: #f8fafc;
+}
+
+.lookaway-title {
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.lookaway-detail {
+	font-size: 14px;
+	color: rgba(242, 244, 248, 0.72);
+}
+
+.lookaway-tip {
+	margin-top: 10px;
+	font-size: 13px;
+	color: #4ade80;
+	opacity: 0.9;
+}
+
+.lookaway-skip {
+	margin-top: 22px;
+	padding: 6px 18px;
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	border-radius: 8px;
+	background: transparent;
+	color: rgba(242, 244, 248, 0.65);
+	font-size: 13px;
+	cursor: pointer;
+	box-shadow: none;
+	height: auto;
+}
+
+.lookaway-skip:hover {
+	border-color: rgba(255, 255, 255, 0.35);
+	color: #f2f4f8;
+}
+
+/* ---------------------------------------------------------------- 设置页 */
+
+.lookaway-diagnostics {
+	padding: 12px 14px;
+	margin-bottom: 12px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+	font-size: 13px;
+	line-height: 1.8;
+	font-variant-numeric: tabular-nums;
+}
+
+.lookaway-diag-note {
+	margin-top: 6px;
+	color: var(--text-muted);
+	font-size: 12px;
+}
+
+/* ---------------------------------------------------------------- 长按跳过 */
+
+.lookaway-skip--hold {
+	position: relative;
+	overflow: hidden;
+}
+
+/* 按住时从左往右填满，给出「还要按多久」的反馈 */
+.lookaway-skip--hold::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	width: var(--lookaway-hold, 0%);
+	background: rgba(74, 222, 128, 0.28);
+	transition: width 50ms linear;
+	pointer-events: none;
+}
+
+.lookaway-skip--hold.is-holding {
+	border-color: rgba(74, 222, 128, 0.6);
+	color: #f2f4f8;
+}
+
+.lookaway-skip.is-nudged {
+	animation: lookaway-nudge 320ms ease;
+}
+
+@keyframes lookaway-nudge {
+	0%,
+	100% {
+		transform: translateX(0);
+	}
+	25% {
+		transform: translateX(-4px);
+	}
+	75% {
+		transform: translateX(4px);
+	}
+}
+
+/* ---------------------------------------------------------------- 概览卡片 */
+
+.lookaway-overview {
+	padding: 14px 16px 10px;
+	margin-bottom: 20px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 10px;
+	background: var(--background-secondary);
+}
+
+.lookaway-overview-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.lookaway-overview-status {
+	font-size: 17px;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.lookaway-overview-sub {
+	font-size: 12px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lookaway-overview-hint {
+	font-size: 11px;
+	color: var(--text-faint);
+	text-align: right;
+}
+
+.lookaway-chart {
+	display: flex;
+	align-items: flex-end;
+	gap: 10px;
+	height: 64px;
+	margin: 14px 0 8px;
+}
+
+.lookaway-bar-column {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-end;
+	height: 100%;
+	gap: 4px;
+}
+
+.lookaway-bar {
+	display: flex;
+	flex-direction: column-reverse;
+	width: 100%;
+	max-width: 26px;
+	border-radius: 4px;
+	overflow: hidden;
+	background: var(--background-modifier-border);
+}
+
+.lookaway-bar-part {
+	width: 100%;
+}
+
+.lookaway-bar-completed {
+	background: #4ade80;
+}
+
+.lookaway-bar-skipped {
+	background: #fbbf24;
+}
+
+.lookaway-bar-label {
+	font-size: 10px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- 分区与折叠 */
+
+.lookaway-section-desc {
+	margin: 0 0 12px;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--text-faint);
+}
+
+.lookaway-collapsible {
+	margin-top: 8px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+}
+
+.lookaway-collapsible-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 10px 12px;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	text-align: left;
+	cursor: pointer;
+	height: auto;
+}
+
+.lookaway-collapsible-header:hover {
+	background: var(--background-modifier-hover);
+	border-radius: 8px;
+}
+
+.lookaway-collapsible-caret {
+	color: var(--text-muted);
+	transition: transform 120ms ease;
+}
+
+.lookaway-collapsible-header.is-open .lookaway-collapsible-caret {
+	transform: rotate(90deg);
+}
+
+.lookaway-collapsible-title {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.lookaway-collapsible-desc {
+	font-size: 12px;
+	color: var(--text-faint);
+}
+
+.lookaway-collapsible-body {
+	padding: 0 12px 4px;
+}
+
+.lookaway-collapsible-body.is-collapsed {
+	display: none;
+}
+
+.lookaway-collapsible-body .lookaway-diagnostics {
+	background: transparent;
+	padding: 8px 0;
+}
+
+
+/* ---------------------------------------------------------------- 联动来源卡片 */
+
+.lookaway-sources {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 4px 0 16px;
+}
+
+.lookaway-sources-label {
+	margin-bottom: -2px;
+	font-size: 11px;
+	letter-spacing: 0.04em;
+	color: var(--text-faint);
+}
+
+.lookaway-source {
+	padding: 10px 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	background: var(--background-secondary);
+}
+
+.lookaway-source.is-active {
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 1px var(--interactive-accent) inset;
+}
+
+.lookaway-source-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 4px;
+}
+
+.lookaway-source-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--text-faint);
+	flex: 0 0 auto;
+}
+
+.lookaway-source.is-active .lookaway-source-dot {
+	background: #4ade80;
+}
+
+.lookaway-source-name {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.lookaway-source-kind {
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: var(--background-modifier-border);
+	font-size: 11px;
+	color: var(--text-muted);
+}
+
+.lookaway-source-badge {
+	margin-left: auto;
+	font-size: 11px;
+	color: #4ade80;
+}
+
+.lookaway-source-desc {
+	font-size: 12px;
+	line-height: 1.6;
+	color: var(--text-muted);
+}
+
+.lookaway-source-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin-top: 8px;
+}
+
+.lookaway-source-meta {
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.lookaway-source-link {
+	margin-left: auto;
+	padding: 2px 8px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: transparent;
+	box-shadow: none;
+	height: auto;
+	font-size: 11px;
+	color: var(--text-accent);
+	cursor: pointer;
+}
+
+.lookaway-source-link:hover {
+	border-color: var(--text-accent);
+	background: var(--background-modifier-hover);
+}
+
+/* ---------------------------------------------------------------- 摄像头预览 */
+
+.lookaway-camera-holder {
+	display: flex;
+	justify-content: center;
+	margin: 0 0 16px;
+}
+
+.lookaway-camera-preview {
+	width: 100%;
+	max-width: 320px;
+	border-radius: 8px;
+	background: #000;
+	transform: scaleX(-1); /* 镜像，符合照镜子的直觉 */
+}
+
+/* 没有预览区时，视频元素仍需挂在 DOM 里才会出帧；用极小尺寸藏起来 */
+.lookaway-camera-tech {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 2px;
+	height: 2px;
+	opacity: 0.01;
+	pointer-events: none;
+	z-index: -1;
+}
+
+/* ---------------------------------------------------------------- Tab 栏 */
+
+.lookaway-tabs {
+	display: flex;
+	gap: 6px;
+	margin-bottom: 18px;
+	padding: 4px;
+	border-radius: 10px;
+	background: var(--background-secondary);
+}
+
+.lookaway-tab {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 1px;
+	padding: 8px 10px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	background: transparent;
+	box-shadow: none;
+	height: auto;
+	text-align: left;
+	cursor: pointer;
+}
+
+.lookaway-tab:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lookaway-tab.is-active {
+	border-color: var(--interactive-accent);
+	background: var(--background-primary);
+}
+
+.lookaway-tab-label {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.lookaway-tab.is-active .lookaway-tab-label {
+	color: var(--interactive-accent);
+}
+
+.lookaway-tab-hint {
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+/* ---------------------------------------------------------------- 快捷档位卡片 */
+
+.lookaway-presets {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 4px 0 20px;
+}
+
+.lookaway-preset {
+	padding: 12px 14px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 10px;
+	background: var(--background-secondary);
+}
+
+.lookaway-preset.is-current {
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 1px var(--interactive-accent) inset;
+}
+
+.lookaway-preset-head {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.lookaway-preset-name {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.lookaway-preset-tagline {
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.lookaway-preset-badge {
+	margin-left: auto;
+	font-size: 11px;
+	color: var(--interactive-accent);
+}
+
+.lookaway-preset-desc {
+	margin-top: 6px;
+	font-size: 12px;
+	line-height: 1.6;
+	color: var(--text-muted);
+}
+
+.lookaway-preset-meta {
+	margin-top: 6px;
+	font-size: 11px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lookaway-preset-foot {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 10px;
+}
+
+.lookaway-preset-apply {
+	padding: 4px 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: transparent;
+	box-shadow: none;
+	height: auto;
+	font-size: 12px;
+	color: var(--text-accent);
+	cursor: pointer;
+}
+
+.lookaway-preset.is-current .lookaway-preset-apply {
+	border-color: transparent;
+	color: var(--text-faint);
+	cursor: default;
+}
+
+/* ---------------------------------------------------------------- 原生组件安装引导 */
+
+.lookaway-install {
+	padding: 14px 16px;
+	margin-bottom: 18px;
+	border: 1px dashed var(--interactive-accent);
+	border-radius: 10px;
+	background: var(--background-secondary);
+}
+
+.lookaway-install-title {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.lookaway-install-state {
+	margin-top: 2px;
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.lookaway-install-steps {
+	margin: 10px 0 12px;
+	padding-left: 20px;
+	font-size: 12px;
+	line-height: 1.9;
+	color: var(--text-muted);
+}
+
+.lookaway-install-path {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: var(--background-primary);
+	font-size: 11px;
+	cursor: pointer;
+}
+
+.lookaway-install-foot {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+}

@@ -33,6 +33,14 @@ versions = json.load(open("versions.json"))
 if manifest["version"] not in versions:
     print(f"!! versions.json 里缺少 {manifest['version']} 这一条", file=sys.stderr)
     sys.exit(1)
+# 社区审核会报 error 的两条，发版前先自己卡住
+desc = manifest.get("description", "")
+if "Obsidian" in desc:
+    print("!! description 里不能出现 Obsidian（审核会报 error，平台名是隐含的）", file=sys.stderr)
+    sys.exit(1)
+if len(desc) > 250:
+    print(f"!! description 超过 250 字符（当前 {len(desc)}）", file=sys.stderr)
+    sys.exit(1)
 print("   ✓ manifest / versions.json 校验通过")
 PY
 
@@ -41,6 +49,13 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+
+# 审核规则 obsidianmd/no-static-styles-assignment：不要在 JS 里写内联样式
+if grep -rn "\.style\." src/ >/dev/null 2>&1; then
+	echo "!! src/ 里还有直接改 .style 的地方，改用 CSS 类 / setCssProps / setCssStyles：" >&2
+	grep -rn "\.style\." src/ >&2
+	exit 1
+fi
 
 echo "== 2/4 编译 universal 原生 helper"
 mkdir -p bin
